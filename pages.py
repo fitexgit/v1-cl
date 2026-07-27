@@ -1,24 +1,184 @@
-# OXNET Gateway - صفحات پنل (تم روشن)
-# نسخه 1.0.0
+# OXNET Gateway - صفحات پنل
+# نسخه 1.0.0 — تم روشن یکدست
 
 THEME_CSS = r"""
 :root{
-  --bg:#ffffff; --soft:#f9f8f7; --soft2:#f2f1ef; --line:#e6e5e3;
-  --ink:#191918; --ink2:#6f6c67; --ink3:#9a968f;
-  --accent:#1f6feb; --accent-soft:#eaf2fe;
-  --ok:#3f9367; --warn:#c9762f; --err:#d1544a;
-  --radius:10px; --radius-lg:14px;
-  --mono:"Menlo","Consolas",monospace;
+  /* رنگ پایه */
+  --bg:#f6f7f9;
+  --surface:#ffffff;
+  --surface-2:#f2f4f7;
+  --surface-3:#e9edf3;
+  --line:#e2e6ec;
+  --line-strong:#d3d9e2;
+  /* متن */
+  --ink:#141922;
+  --ink-2:#5b6472;
+  --ink-3:#8b95a4;
+  /* رنگ اصلی */
+  --brand:#2f62f2;
+  --brand-ink:#ffffff;
+  --brand-hover:#2450d6;
+  --brand-soft:#eaf0ff;
+  --brand-line:#c9d8ff;
+  /* وضعیت */
+  --ok:#0f8a5f; --ok-soft:#e8f6f0; --ok-line:#bde5d4;
+  --warn:#b56a12; --warn-soft:#fdf3e6; --warn-line:#f0dbba;
+  --err:#c93f37; --err-soft:#fdeeed; --err-line:#f4cfcc;
+  /* فرم */
+  --r-sm:8px; --r:10px; --r-lg:14px; --r-xl:18px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.04);
+  --shadow-lg:0 10px 30px rgba(16,24,40,.10);
+  --mono:"SFMono-Regular","Menlo","Consolas",monospace;
+  --font:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
 }
-*{-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);
-  font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
-  -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.7}
-a{color:var(--accent)}
-::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:#dedcd8;border-radius:6px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.7;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d7dce4;border-radius:8px;border:2px solid transparent;background-clip:content-box}
 ::-webkit-scrollbar-track{background:transparent}
+::selection{background:var(--brand-soft)}
+"""
+
+
+# اجزای مشترک میان ورود، داشبورد و صفحهٔ عمومی
+BASE_CSS = r"""
+/* ---------- تیترها ---------- */
+h1,h2,h3,h4{font-weight:650;letter-spacing:-.2px;line-height:1.5}
+.mono{font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:embed}
+.ltr{direction:ltr;text-align:left}
+.muted{color:var(--ink-2)}
+.hint{font-size:11.5px;color:var(--ink-3);line-height:1.8}
+
+/* ---------- نشان برند ---------- */
+.mark{width:38px;height:38px;border-radius:11px;background:var(--brand);color:var(--brand-ink);
+  display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.6px;flex:0 0 38px}
+
+/* ---------- کارت ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:20px;box-shadow:var(--shadow)}
+.card-title{font-size:14.5px;font-weight:650}
+.card-sub{font-size:12.5px;color:var(--ink-2);margin-top:4px;margin-bottom:18px}
+
+/* ---------- دکمه ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 15px;
+  border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);
+  font:550 13px/1 var(--font);cursor:pointer;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.btn:hover{background:var(--surface-2);text-decoration:none}
+.btn:active{transform:translateY(.5px)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:var(--r-sm)}
+.btn-primary,.btn-accent{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn-primary:hover,.btn-accent:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn-danger{background:var(--surface);border-color:var(--err-line);color:var(--err)}
+.btn-danger:hover{background:var(--err-soft)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--ink)}
+.btn-block{width:100%}
+
+/* ---------- فرم ---------- */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1;min-width:0}
+.field>label{font-size:12.5px;color:var(--ink-2);font-weight:550}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.row>.field{min-width:150px}
+input,select,textarea{height:40px;width:100%;border:1px solid var(--line-strong);border-radius:var(--r);
+  background:var(--surface);padding:0 12px;color:var(--ink);font:400 13.5px/1.6 var(--font);outline:none;
+  transition:border-color .15s,box-shadow .15s}
+select{cursor:pointer;appearance:none;padding-left:30px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
+  background-position:12px 18px,17px 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+input::placeholder{color:var(--ink-3)}
+input:hover,select:hover{border-color:#c4ccd8}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+input.ltr{font-family:var(--mono);font-size:12.5px}
+
+/* تیک و گزینه‌ها */
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.opt{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);
+  padding:11px 13px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.opt:hover{border-color:#c4ccd8;background:var(--surface-2)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px var(--brand-soft)}
+.opt-t{font-size:13px;font-weight:600}
+.opt-d{font-size:11.5px;color:var(--ink-2);margin-top:2px;line-height:1.7}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:8px 10px}
+.check:hover{background:var(--surface-3)}
+.check input{width:15px;height:15px;flex:0 0 15px;accent-color:var(--brand);cursor:pointer;padding:0;height:15px}
+
+/* ---------- برچسب ---------- */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:550;padding:3px 9px;
+  border-radius:20px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:block;flex:0 0 6px}
+.tag-ok{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-line)}
+.tag-warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+.tag-err{color:var(--err);background:var(--err-soft);border-color:var(--err-line)}
+.tag-off{color:var(--ink-2);background:var(--surface-2)}
+.tag-neutral{color:var(--brand);background:var(--brand-soft);border-color:var(--brand-line)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- جدول ---------- */
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  overflow:auto;box-shadow:var(--shadow);min-width:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:12px 14px;font-size:13px;vertical-align:middle;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:600;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface-2)}
+td .name{font-size:13.5px;font-weight:600}
+td .meta,.meta{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* نوار مصرف */
+.usage{min-width:150px}
+.usage-b{height:5px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-top:7px}
+.usage-b i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.usage-b i.hi{background:var(--warn)}
+.usage-b i.full{background:var(--err)}
+
+/* ---------- خالی ---------- */
+.empty{border:1px dashed var(--line-strong);border-radius:var(--r-lg);background:var(--surface);
+  padding:34px 22px;text-align:center;color:var(--ink-2);font-size:13px}
+.empty h4{font-size:14px;color:var(--ink);margin-bottom:6px}
+
+/* ---------- لینک خروجی ---------- */
+.link-title{font-size:12.5px;color:var(--ink-2);font-weight:550;margin:14px 0 6px}
+.link-title:first-child{margin-top:0}
+.link-out{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:10px 12px;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  direction:ltr;text-align:left;word-break:break-all;max-height:96px;overflow:auto;flex:1;min-width:0}
+.link-row{display:flex;gap:8px;align-items:stretch}
+.link-row .btn{align-self:stretch;height:auto}
+
+/* ---------- مدال ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,25,34,.42);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:24px;z-index:60}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+  width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:22px;box-shadow:var(--shadow-lg)}
+.modal-box.wide{max-width:660px}
+.modal-head{margin-bottom:18px}
+.modal-title{font-size:16px;font-weight:650}
+.modal-desc{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-start;margin-top:18px;
+  padding-top:16px;border-top:1px solid var(--line)}
+
+/* ---------- اعلان ---------- */
+.toast{position:fixed;bottom:22px;left:22px;background:var(--ink);color:#fff;font-size:13px;
+  padding:11px 16px;border-radius:var(--r);box-shadow:var(--shadow-lg);opacity:0;
+  transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:80}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:var(--err)}
+
+@media (max-width:620px){
+  .opts{grid-template-columns:1fr}
+  .checks{grid-template-columns:1fr}
+}
 """
 
 
@@ -30,98 +190,44 @@ LOGIN_HTML = """<!DOCTYPE html>
 <title>ورود به پنل · OXNET Gateway</title>
 <style>
 __THEME__
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:flex}
-.pane-a{flex:1.05;background:var(--soft);border-left:1px solid var(--line);
-  padding:56px 52px;display:flex;flex-direction:column;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px}
-.mark-box{width:42px;height:42px;border-radius:11px;background:var(--ink);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.6px}
-.brand-name{font-size:16px;font-weight:650}
-.brand-sub{font-size:12.5px;color:var(--ink2);margin-top:1px}
-.lede h2{font-size:26px;font-weight:650;line-height:1.5;letter-spacing:-.2px}
-.lede p{font-size:13.5px;color:var(--ink2);margin-top:12px;max-width:42ch}
-.feats{margin-top:28px;display:flex;flex-direction:column;gap:14px}
-.feat{display:flex;gap:12px;align-items:flex-start}
-.feat .n{width:24px;height:24px;flex:0 0 24px;border-radius:7px;background:var(--bg);
-  border:1px solid var(--line);color:var(--ink2);font-size:12px;display:flex;
-  align-items:center;justify-content:center;font-family:var(--mono)}
-.feat .t{font-size:13px;font-weight:600}
-.feat .d{font-size:12.5px;color:var(--ink2);margin-top:1px}
-.pane-a .foot{font-size:12px;color:var(--ink3)}
-.pane-a .foot a{color:var(--ink2);text-decoration:none}
-.pane-b{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 32px}
-.box{width:100%;max-width:352px}
-.box h1{font-size:20px;font-weight:650;letter-spacing:-.2px}
-.box .sub{font-size:13px;color:var(--ink2);margin-top:6px;margin-bottom:26px}
-.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
-.field label{font-size:12.5px;color:var(--ink2)}
-input{height:44px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);
-  padding:0 13px;font-size:14px;color:var(--ink);font-family:inherit;outline:none;
-  transition:border-color .15s,box-shadow .15s,background .15s;direction:ltr;text-align:left}
-input::placeholder{color:var(--ink3)}
-input:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px var(--accent-soft)}
-.btn{width:100%;height:44px;border:1px solid var(--ink);border-radius:var(--radius);
-  background:var(--ink);color:#fff;font-size:14px;font-weight:600;font-family:inherit;
-  cursor:pointer;transition:background .15s}
-.btn:hover{background:#000}
-.btn:disabled{opacity:.6;cursor:default}
-.msg{min-height:20px;font-size:12.5px;color:var(--err);margin-bottom:8px}
-.hintline{margin-top:20px;font-size:12px;color:var(--ink3);text-align:center}
-@media (max-width:900px){
-  body{display:block}
-  .pane-a{display:none}
-  .pane-b{min-height:100vh}
-}
+__BASE__
+body{min-height:100vh;display:grid;place-items:center;padding:28px 20px;
+  background:
+    radial-gradient(900px 420px at 50% -12%, var(--brand-soft) 0%, rgba(255,255,255,0) 70%),
+    var(--bg)}
+.login{width:100%;max-width:392px}
+.login-head{display:flex;align-items:center;gap:11px;justify-content:center;margin-bottom:22px}
+.login-head .t{font-size:15.5px;font-weight:650}
+.login-head .s{font-size:12px;color:var(--ink-3);margin-top:1px}
+.login .card{padding:26px 24px}
+.login h1{font-size:18.5px}
+.login .card-sub{margin-bottom:22px}
+.msg{min-height:20px;font-size:12.5px;color:var(--err);margin-bottom:6px}
+.login-foot{margin-top:16px;text-align:center;font-size:12px;color:var(--ink-3)}
+.login-foot a{color:var(--ink-2)}
 </style>
 </head>
 <body>
-  <section class="pane-a">
-    <div class="brand">
-      <div class="mark-box">OX</div>
+  <main class="login">
+    <div class="login-head">
+      <div class="mark">OX</div>
       <div>
-        <div class="brand-name">OXNET Gateway</div>
-        <div class="brand-sub">نسخه ۱.۰.۰</div>
+        <div class="t">OXNET Gateway</div>
+        <div class="s">نسخه ۱.۰.۰</div>
       </div>
     </div>
-    <div class="lede">
-      <h2>مدیریت کانفیگ، مسیر و اشتراک<br>در یک پنل ساده</h2>
-      <p>ساخت کانفیگ با مسیر دلخواه، حالت مولتی‌پروتکل و پروکسی تلگرام، همراه با پایش لحظه‌ای ترافیک.</p>
-      <div class="feats">
-        <div class="feat">
-          <div class="n">1</div>
-          <div><div class="t">مسیر دلخواه</div>
-          <div class="d">به جای شناسهٔ تصادفی، مسیر دلخواه خود را تعیین کنید.</div></div>
-        </div>
-        <div class="feat">
-          <div class="n">2</div>
-          <div><div class="t">مولتی‌پروتکل</div>
-          <div class="d">همهٔ پروتکل‌ها در یک لینک اشتراک.</div></div>
-        </div>
-        <div class="feat">
-          <div class="n">3</div>
-          <div><div class="t">پروکسی تلگرام</div>
-          <div class="d">ساخت یک‌کلیکی با لینک آمادهٔ اشتراک.</div></div>
-        </div>
-      </div>
-    </div>
-    <div class="foot">OXNET Gateway · <a href="https://t.me/oxnet_ir" target="_blank" rel="noopener">@oxnet_ir</a></div>
-  </section>
-
-  <section class="pane-b">
-    <div class="box">
+    <div class="card">
       <h1>ورود به پنل مدیریت</h1>
-      <div class="sub">رمز عبور مدیر را وارد کنید.</div>
+      <div class="card-sub">رمز عبور مدیر را وارد کنید.</div>
       <div class="msg" id="msg"></div>
       <div class="field">
         <label for="password">رمز عبور</label>
         <input id="password" type="password" placeholder="رمز عبور" autocomplete="current-password" autofocus>
       </div>
-      <button class="btn" id="btn" onclick="login()">ورود</button>
-      <div class="hintline">دسترسی فقط برای مدیر سرویس</div>
+      <button class="btn btn-primary btn-block" id="btn" onclick="login()">ورود</button>
     </div>
-  </section>
-
+    <div class="login-foot">دسترسی ویژهٔ مدیر سرویس</div>
+  </main>
 <script>
 const $ = (i)=>document.getElementById(i);
 async function login(){
@@ -142,127 +248,86 @@ $('password').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
 </body>
 </html>""".replace(
     "__THEME__", THEME_CSS
+).replace(
+    "__BASE__", BASE_CSS
 )
 
-DASH_STYLE = r"""
-.app{display:grid; grid-template-columns:248px 1fr; min-height:100vh}
-.side{background:var(--soft); border-left:1px solid var(--line); padding:22px 16px;
-  display:flex; flex-direction:column; gap:22px; position:sticky; top:0; height:100vh}
-.brand{display:flex; align-items:center; gap:11px; padding:0 6px}
-.brand-box{width:36px;height:36px;border-radius:9px;background:var(--ink);color:#fff;
-  display:grid;place-items:center;font-weight:700;font-size:12px;letter-spacing:.5px}
-.brand-name{font-weight:700; font-size:15px}
-.brand-sub{font-size:11px; color:var(--ink3)}
-.nav{display:flex; flex-direction:column; gap:2px; flex:1; overflow:auto}
-.nav-label{font-size:11px; color:var(--ink3); font-weight:700; padding:12px 10px 6px}
-.nav-item{display:flex; align-items:center; justify-content:space-between; gap:10px;
-  padding:10px 12px; border-radius:var(--radius); color:var(--ink2); cursor:pointer;
-  font-size:14px; font-weight:600; border:1px solid transparent; transition:.15s}
-.nav-item:hover{background:#fff; color:var(--ink); border-color:var(--line)}
-.nav-item.active{background:var(--ink); color:#fff; border-color:var(--ink)}
-.nav-item .count{font-size:11px; padding:1px 7px; border-radius:99px; background:var(--soft2); color:var(--ink2)}
-.nav-item.active .count{background:rgba(255,255,255,.2); color:#fff}
-.side-foot{border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--ink3)}
 
-.main{padding:26px 30px 64px; width:100%; max-width:1200px}
-.topbar{display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
-  margin-bottom:24px; flex-wrap:wrap}
-.page-title{font-size:23px; font-weight:700; letter-spacing:-.2px}
-.page-desc{font-size:13px; color:var(--ink3); margin-top:4px}
-.topbar-actions{display:flex; gap:8px; flex-wrap:wrap}
+DASH_STYLE = r"""
+/* ---------- چیدمان کلی ---------- */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);border-left:1px solid var(--line);padding:20px 14px;
+  display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px}
+.brand-box{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--brand);color:var(--brand-ink);
+  display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.6px}
+.brand-name{font-size:14.5px;font-weight:650}
+.brand-sub{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-label{font-size:11px;color:var(--ink-3);font-weight:600;padding:12px 8px 4px}
+.nav-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border-radius:var(--r);font-size:13.5px;color:var(--ink-2);cursor:pointer;
+  border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.nav-item:hover{background:var(--surface-2);color:var(--ink)}
+.nav-item.active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand);font-weight:600}
+.nav-item .count{font-size:11.5px;color:var(--ink-3);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:20px;padding:1px 8px;min-width:26px;text-align:center}
+.nav-item.active .count{color:var(--brand);background:var(--surface);border-color:var(--brand-line)}
+.side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3);line-height:1.9}
+.side-foot .mono{font-size:11.5px}
+
+.main{min-width:0;padding:24px 28px 64px;width:100%;max-width:1280px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  margin-bottom:22px;flex-wrap:wrap}
+.page-title{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.page-desc{font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
 .view{display:none}
 .view.active{display:block}
 
-.metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:14px; margin-bottom:22px}
-.metric{background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:16px 18px}
-.metric-k{font-size:12px; color:var(--ink3); font-weight:600}
-.metric-v{font-size:25px; font-weight:700; margin-top:6px; letter-spacing:-.5px}
-.metric-u{font-size:12px; color:var(--ink3); font-weight:600; margin-right:4px}
+/* ---------- متریک ---------- */
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+.metric-k{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-v{font-size:23px;font-weight:700;margin-top:6px;letter-spacing:-.6px;line-height:1.2}
+.metric-u{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-right:4px}
+@media (max-width:1180px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.grid-2{display:grid; grid-template-columns:1.45fr 1fr; gap:16px; align-items:start}
-@media(max-width:1020px){.grid-2{grid-template-columns:1fr}}
+/* ---------- شبکهٔ دوستونی ---------- */
+.grid-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1020px){.grid-2{grid-template-columns:minmax(0,1fr)}}
 
-.chart{display:flex; align-items:flex-end; gap:5px; height:158px}
-.bar{flex:1; background:var(--soft2); border-radius:5px 5px 0 0; min-height:3px; transition:.2s}
-.bar:hover{background:var(--accent)}
-.chart-x{display:flex; gap:5px; margin-top:8px}
-.chart-x span{flex:1; text-align:center; font-size:10px; color:var(--ink3)}
+/* ---------- نمودار ---------- */
+.chart{display:flex;align-items:flex-end;gap:5px;height:168px;padding-top:8px;min-width:0}
+.bar{flex:1;min-width:5px;background:var(--brand-soft);border:1px solid var(--brand-line);
+  border-radius:5px 5px 3px 3px;transition:background .15s}
+.bar:hover{background:var(--brand-line)}
+.chart-x{display:flex;gap:5px;margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+.chart-x span{flex:1;text-align:center;font-size:10.5px;color:var(--ink-3);font-family:var(--mono);
+  overflow:hidden;white-space:nowrap}
 
-.table-wrap{background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); overflow:auto}
-table{width:100%; border-collapse:collapse}
-th,td{padding:13px 15px; text-align:right; font-size:14px; border-bottom:1px solid var(--line); vertical-align:middle}
-th{background:var(--soft); font-size:12px; font-weight:700; color:var(--ink2); white-space:nowrap}
-tr:last-child td{border-bottom:none}
-tbody tr:hover{background:#fcfcfb}
-td .name{font-weight:600}
-td .meta{font-size:12px; color:var(--ink3); margin-top:3px; direction:ltr; text-align:right}
-.actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
-.usage{min-width:130px}
-.usage-b{height:5px; border-radius:99px; background:var(--soft2); overflow:hidden; margin-top:6px}
-.usage-b i{display:block; height:100%; background:var(--ink)}
-.usage-b i.hi{background:var(--warn)}
-.usage-b i.full{background:var(--err)}
-
-.empty{padding:52px 20px; text-align:center; color:var(--ink3)}
-.empty h4{font-size:15px; color:var(--ink); font-weight:700; margin-bottom:6px}
-
-.logs{display:flex; flex-direction:column; gap:2px; max-height:420px; overflow:auto}
-.log{display:flex; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line); font-size:13px}
+/* ---------- رویدادها ---------- */
+.logs{display:flex;flex-direction:column;max-height:420px;overflow:auto}
+.log{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
 .log:last-child{border-bottom:none}
-.log time{color:var(--ink3); font-size:11px; direction:ltr; min-width:58px; padding-top:2px}
-.log .lv{width:6px; height:6px; border-radius:50%; margin-top:7px; flex:0 0 auto; background:var(--ink3)}
-.log .lv.ok{background:var(--ok)} .log .lv.warn{background:var(--warn)}
-.log .lv.err{background:var(--err)} .log .lv.info{background:var(--accent)}
+.log time{font-family:var(--mono);font-size:11px;color:var(--ink-3);flex:0 0 42px;padding-top:3px}
+.log .lv{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:0 0 7px;margin-top:7px}
+.log .lv.ok{background:var(--ok)}
+.log .lv.err{background:var(--err)}
+.log .lv.info{background:var(--brand)}
 
-/* مودال */
-.modal{position:fixed; inset:0; background:rgba(20,20,19,.32); display:none;
-  align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; z-index:50}
-.modal.open{display:flex}
-.modal-box{background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
-  width:100%; max-width:520px; padding:24px}
-.modal-box.wide{max-width:680px}
-.modal-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px}
-.modal-title{font-size:18px; font-weight:700}
-.modal-desc{font-size:13px; color:var(--ink3); margin-top:4px}
-.modal-foot{display:flex; gap:8px; justify-content:flex-end; margin-top:22px; padding-top:16px; border-top:1px solid var(--line)}
-
-/* انتخاب پروتکل */
-.opts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-@media(max-width:560px){.opts{grid-template-columns:1fr}}
-.opt{border:1px solid var(--line); border-radius:var(--radius); padding:11px 13px; cursor:pointer; transition:.15s; background:#fff}
-.opt:hover{border-color:#d5d3cf; background:var(--soft)}
-.opt.sel{border-color:var(--ink); background:var(--soft); box-shadow:inset 0 0 0 1px var(--ink)}
-.opt-t{font-weight:600; font-size:14px}
-.opt-d{font-size:12px; color:var(--ink3); margin-top:2px}
-.checks{display:grid; grid-template-columns:1fr 1fr; gap:6px}
-@media(max-width:560px){.checks{grid-template-columns:1fr}}
-.check{display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 10px;
-  border:1px solid var(--line); border-radius:var(--radius); cursor:pointer; background:#fff}
-.check input{width:16px; height:16px; min-height:0; accent-color:var(--ink)}
-
-/* خروجی لینک */
-.link-out{background:var(--soft); border:1px solid var(--line); border-radius:var(--radius);
-  padding:11px 12px; font-family:var(--mono); font-size:12px; direction:ltr; text-align:left;
-  word-break:break-all; line-height:1.7}
-.link-row{display:flex; gap:8px; align-items:flex-start; margin-bottom:8px}
-.link-row .link-out{flex:1}
-.link-title{font-size:12px; font-weight:700; color:var(--ink2); margin:14px 0 6px}
-
-.toast{position:fixed; bottom:22px; left:22px; background:var(--ink); color:#fff;
-  padding:11px 16px; border-radius:var(--radius); font-size:13px; font-weight:600;
-  box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:.2s; z-index:80}
-.toast.show{opacity:1; transform:translateY(0)}
-.toast.err{background:var(--err)}
-
-.pill-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
-.mono{font-family:var(--mono); font-size:12px; direction:ltr}
-
-@media(max-width:860px){
-  .app{grid-template-columns:1fr}
-  .side{position:static; height:auto; flex-direction:column; border-left:none; border-bottom:1px solid var(--line)}
-  .nav{flex-direction:row; overflow-x:auto; gap:6px}
+/* ---------- واکنشگرا ---------- */
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:column;border-left:none;border-bottom:1px solid var(--line)}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:6px}
   .nav-label{display:none}
-  .main{padding:20px 18px 48px}
+  .nav-item{border:1px solid var(--line);background:var(--surface-2)}
+  .side-foot{display:none}
+  .main{padding:20px 16px 56px}
 }
 """
 
@@ -1084,59 +1149,6 @@ setInterval(loadStats, 10000);
 setInterval(()=>{ if($('view-connections').classList.contains('active')) loadConnections(); }, 8000);
 """
 
-DASH_EXTRA = r"""
-/* کارت‌ها */
-.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px}
-.card-title{font-size:14px;font-weight:650}
-.card-sub{font-size:12.5px;color:var(--ink2);margin-top:3px;margin-bottom:16px;line-height:1.8}
-/* دکمه‌ها */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 15px;
-  border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);
-  font-size:13px;font-weight:550;font-family:inherit;cursor:pointer;text-decoration:none;
-  transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
-.btn:hover{background:var(--soft2)}
-.btn:disabled{opacity:.55;cursor:default}
-.btn-sm{height:32px;padding:0 11px;font-size:12.5px}
-.btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn-primary:hover{background:#000}
-.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn-accent:hover{background:#1a5fcc}
-.btn-danger{background:var(--bg);border-color:#f0d3d0;color:var(--err)}
-.btn-danger:hover{background:#fdf3f2}
-.btn-ghost{border-color:transparent;background:transparent;color:var(--ink2)}
-.btn-ghost:hover{background:var(--soft2);color:var(--ink)}
-/* فرم‌ها */
-.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1;min-width:0}
-.field label{font-size:12.5px;color:var(--ink2)}
-.field .hint{font-size:11.5px;color:var(--ink3);line-height:1.8}
-input,select{height:40px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);
-  padding:0 12px;font-size:13.5px;color:var(--ink);font-family:inherit;outline:none;width:100%;
-  transition:border-color .15s,box-shadow .15s,background .15s}
-select{cursor:pointer}
-input::placeholder{color:var(--ink3)}
-input:focus,select:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px var(--accent-soft)}
-input.ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:12.5px}
-.row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.row .field{min-width:150px}
-/* برچسب‌ها */
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 9px;border-radius:20px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink2);white-space:nowrap}
-.tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
-.tag-ok{color:var(--ok);border-color:#cfe6d9;background:#f4faf6}
-.tag-warn{color:var(--warn);border-color:#eddcc8;background:#fdf8f2}
-.tag-err{color:var(--err);border-color:#f0d3d0;background:#fdf4f3}
-.tag-off{color:var(--ink2)}
-.tag-neutral{color:var(--ink);border-color:#dcdad6;background:var(--soft2)}
-/* متریک‌های واکنشگرا */
-.app{grid-template-columns:248px minmax(0,1fr)}
-.main{min-width:0}
-.metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media (max-width:1180px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.grid-2{min-width:0}
-.card,.table-wrap{min-width:0}
-"""
-
 DASHBOARD_HTML = (
     """<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -1145,56 +1157,46 @@ DASHBOARD_HTML = (
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پنل مدیریت · OXNET Gateway</title>
 <style>"""
-    + THEME_CSS + DASH_STYLE + DASH_EXTRA +
-    """</style>
+    + THEME_CSS
+    + BASE_CSS
+    + DASH_STYLE
+    + """</style>
 </head>
 <body>"""
-    + DASH_BODY +
-    """<script>""" + DASH_SCRIPT + """</script>
+    + DASH_BODY
+    + """<script>"""
+    + DASH_SCRIPT
+    + """</script>
 </body>
 </html>"""
 )
 
+
 PUBLIC_STYLE = r"""
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--soft);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;
-  min-height:100vh;display:flex;justify-content:center;padding:40px 18px}
+body{display:flex;justify-content:center;padding:36px 18px;min-height:100vh;
+  background:
+    radial-gradient(900px 400px at 50% -14%, var(--brand-soft) 0%, rgba(255,255,255,0) 70%),
+    var(--bg)}
 .wrap{width:100%;max-width:620px}
-.head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.mark{width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;display:flex;
-  align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.5px}
-.head h1{font-size:17px;font-weight:650}
-.head p{font-size:12.5px;color:var(--ink2);margin-top:2px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px;margin-bottom:16px}
-.card h2{font-size:14px;font-weight:650;margin-bottom:4px}
-.card .sub{font-size:12.5px;color:var(--ink2);margin-bottom:16px}
-.field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
-.field label{font-size:12.5px;color:var(--ink2)}
-input{height:40px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);
-  padding:0 12px;font-size:13.5px;color:var(--ink);font-family:inherit;outline:none;direction:ltr;text-align:left}
-input:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px var(--accent-soft)}
-.btn{height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);
-  color:var(--ink);font-size:13px;font-family:inherit;cursor:pointer;font-weight:550}
-.btn:hover{background:var(--soft2)}
-.btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn-primary:hover{background:#000}
-.btn-sm{height:32px;padding:0 12px;font-size:12.5px}
-.btn-block{width:100%}
-.rows{display:flex;flex-direction:column;gap:12px}
-.row-item{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:var(--soft)}
-.row-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.head{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.head h1{font-size:16px;font-weight:650}
+.head p{font-size:12px;color:var(--ink-3);margin-top:1px}
+.wrap .card{margin-bottom:14px}
+.msg{min-height:19px;font-size:12.5px;color:var(--err);margin-bottom:6px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row-item{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:13px 14px}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
 .row-name{font-size:13.5px;font-weight:600}
-.row-meta{font-size:12px;color:var(--ink2);margin-top:2px}
-.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:var(--mono);
-  font-size:11.5px;color:var(--ink2);direction:ltr;text-align:left;word-break:break-all;max-height:88px;overflow:auto}
-.bar{height:5px;border-radius:3px;background:var(--soft2);overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--ok)}
-.bar i.hi{background:var(--warn)} .bar i.full{background:var(--err)}
-.tag{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--ink2);background:var(--bg)}
-.tag.ok{color:var(--ok);border-color:#cfe6d9} .tag.err{color:var(--err);border-color:#f0d3d0}
-.msg{font-size:12.5px;color:var(--err);min-height:18px;margin-bottom:6px}
-.foot{text-align:center;font-size:12px;color:var(--ink3);padding:8px 0 24px}
-.foot a{color:var(--ink2);text-decoration:none}
+.row-meta{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+.out{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-2);direction:ltr;text-align:left;
+  word-break:break-all;max-height:88px;overflow:auto}
+.bar-u{height:5px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-top:9px}
+.bar-u i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.bar-u i.hi{background:var(--warn)}
+.bar-u i.full{background:var(--err)}
+.foot{text-align:center;font-size:12px;color:var(--ink-3);padding:6px 0 22px}
+.foot a{color:var(--ink-2)}
 .hidden{display:none}
 """
 
@@ -1209,6 +1211,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <title>اشتراک من · OXNET</title>
 <style>"""
         + THEME_CSS
+        + BASE_CSS
         + PUBLIC_STYLE
         + """</style>
 </head>
@@ -1223,8 +1226,8 @@ def get_public_page_html(uuid_key: str) -> str:
   </div>
 
   <div class="card" id="auth">
-    <h2>ورود به صفحهٔ اشتراک</h2>
-    <div class="sub">برای مشاهدهٔ لینک‌ها، رمز دریافتی را وارد کنید.</div>
+    <div class="card-title">ورود به صفحهٔ اشتراک</div>
+    <div class="card-sub">برای مشاهدهٔ لینک‌ها، رمز دریافتی را وارد کنید.</div>
     <div class="msg" id="msg"></div>
     <div class="field">
       <label for="pw">رمز اشتراک</label>
@@ -1235,29 +1238,31 @@ def get_public_page_html(uuid_key: str) -> str:
 
   <div id="panel" class="hidden">
     <div class="card">
-      <h2 id="p-name">اشتراک</h2>
-      <div class="sub" id="p-desc"></div>
+      <div class="card-title" id="p-name">اشتراک</div>
+      <div class="card-sub" id="p-desc"></div>
       <div class="field">
         <label>لینک اشتراک (در برنامهٔ خود وارد کنید)</label>
         <div class="out" id="p-sub"></div>
       </div>
-      <button class="btn btn-primary" onclick="copyEl('p-sub','لینک اشتراک کپی شد')">کپی لینک اشتراک</button>
+      <button class="btn btn-primary" onclick="copyEl('p-sub')">کپی لینک اشتراک</button>
     </div>
     <div class="card">
-      <h2>کانفیگ‌ها</h2>
-      <div class="sub">وضعیت مصرف و لینک مستقیم هر کانفیگ</div>
+      <div class="card-title">کانفیگ‌ها</div>
+      <div class="card-sub">وضعیت مصرف و لینک مستقیم هر کانفیگ</div>
       <div class="rows" id="p-rows"></div>
     </div>
   </div>
 
   <div class="foot">OXNET Gateway · <a href="https://t.me/oxnet_ir" target="_blank" rel="noopener">@oxnet_ir</a></div>
 </div>
+<div class="toast" id="toast"></div>
 <script>
 const KEY = "__KEY__";
 const $ = (i)=>document.getElementById(i);
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function copyText(t, m){ navigator.clipboard.writeText(t).then(()=>$('msg').textContent='').catch(()=>{}); if(m) alert(m); }
-function copyEl(id, m){ copyText($(id).textContent, m); }
+function toast(m){ const t=$('toast'); t.textContent=m; t.className='toast show';
+  clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',2200); }
+function copyEl(id){ navigator.clipboard.writeText($(id).textContent).then(()=>toast('کپی شد')).catch(()=>{}); }
 async function load(){
   $('msg').textContent = '';
   try{
@@ -1282,10 +1287,11 @@ function render(d){
     if(l.limit_bytes){
       const pct = Math.min(100, Math.round(l.used_bytes/l.limit_bytes*100));
       const cls = pct>=100?'full':(pct>=80?'hi':'');
-      bar = '<div class="bar"><i class="'+cls+'" style="width:'+pct+'%"></i></div>';
+      bar = '<div class="bar-u"><i class="'+cls+'" style="width:'+pct+'%"></i></div>';
     }
-    const st = l.expired ? '<span class="tag err">منقضی</span>'
-      : (l.active ? '<span class="tag ok">فعال</span>' : '<span class="tag">غیرفعال</span>');
+    const st = l.expired ? '<span class="tag tag-err"><i class="dot"></i>منقضی</span>'
+      : (l.active ? '<span class="tag tag-ok"><i class="dot"></i>فعال</span>'
+                  : '<span class="tag tag-off"><i class="dot"></i>غیرفعال</span>');
     const first = (l.links && l.links.length) ? l.links[0] : (l.vless_link || l.mtproto_link || '');
     return '<div class="row-item">'+
       '<div class="row-top"><div><div class="row-name">'+esc(l.label)+'</div>'+

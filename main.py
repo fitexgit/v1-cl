@@ -369,8 +369,63 @@ async def shutdown():
         await http_client.aclose()
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+RUNTIME_HOST = ""
+RUNTIME_SCHEME = ""
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1")
+
+
+@app.middleware("http")
+async def _detect_public_host(request: Request, call_next):
+    """دامنهٔ واقعی سرویس را از هدرهای درخواست تشخیص می‌دهد."""
+    global RUNTIME_HOST, RUNTIME_SCHEME
+    try:
+        raw = (
+            request.headers.get("x-forwarded-host")
+            or request.headers.get("host")
+            or ""
+        )
+        host = raw.split(",")[0].strip().strip(".")
+        if host and not host.split(":")[0] in _LOCAL_HOSTS:
+            RUNTIME_HOST = host
+            if CONFIG.get("host") in (None, "", "localhost"):
+                CONFIG["host"] = host
+        proto = (
+            request.headers.get("x-forwarded-proto")
+            or request.url.scheme
+            or ""
+        )
+        proto = proto.split(",")[0].strip().lower()
+        if proto in ("http", "https"):
+            RUNTIME_SCHEME = proto
+    except Exception:
+        pass
+    return await call_next(request)
+
+
 def get_host() -> str:
-    return os.environ.get("RAILWAY_PUBLIC_DOMAIN", CONFIG["host"])
+    env = (os.environ.get("RAILWAY_PUBLIC_DOMAIN") or "").strip()
+    if env:
+        return env
+    domain = (os.environ.get("PUBLIC_DOMAIN") or "").strip()
+    if domain:
+        return domain
+    if RUNTIME_HOST:
+        return RUNTIME_HOST
+    cfg = (CONFIG.get("host") or "").strip()
+    return cfg or "localhost"
+
+
+def get_scheme() -> str:
+    host = get_host().split(":")[0]
+    if host in _LOCAL_HOSTS:
+        return "http"
+    if RUNTIME_SCHEME:
+        return RUNTIME_SCHEME
+    return "https"
+
+
+def base_url() -> str:
+    return get_scheme() + "://" + get_host()
 
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
@@ -585,8 +640,8 @@ async def create_sub(request: Request, _=Depends(require_auth)):
     return {
         "sub_id": sub_id,
         **SUBS[sub_id],
-        "public_url": f"https://{host}/p/{uuid_key}",
-        "sub_url": f"https://{host}/sub-group/{uuid_key}",
+        "public_url": f"{base_url()}/p/{uuid_key}",
+        "sub_url": f"{base_url()}/sub-group/{uuid_key}",
     }
 
 @app.get("/api/subs")
@@ -610,8 +665,8 @@ async def list_subs(_=Depends(require_auth)):
             "active_count": active_count,
             "total_used_bytes": total_used,
             "total_used_fmt": fmt_bytes(total_used),
-            "public_url": f"https://{host}/p/{s['uuid_key']}",
-            "sub_url": f"https://{host}/sub-group/{s['uuid_key']}",
+            "public_url": f"{base_url()}/p/{s['uuid_key']}",
+            "sub_url": f"{base_url()}/sub-group/{s['uuid_key']}",
         })
     result.sort(key=lambda x: x["created_at"], reverse=True)
     return {"subs": result}
@@ -974,7 +1029,7 @@ def link_payload(uid: str, d: dict, host: str) -> dict:
         "limit_fmt": "نامحدود" if not d.get("limit_bytes") else fmt_bytes(d["limit_bytes"]),
         "links": links,
         "vless_link": links[0] if links else "",
-        "sub_url": f"https://{host}/sub/{pkey}",
+        "sub_url": f"{base_url()}/sub/{pkey}",
     }
     if proto == "mtproto":
         payload["mtproto_link"] = links[0] if links else ""
@@ -1249,7 +1304,7 @@ async def public_sub_data(uuid_key: str, request: Request):
             "protocol_label": PROTOCOL_LABELS.get(proto, proto),
             "links": generate_share_links(lid, host, remark=link["label"]),
             "vless_link": (generate_share_links(lid, host, remark=link["label"]) or [""])[0],
-            "sub_url": f"https://{host}/sub/{path_key_of(lid, link)}",
+            "sub_url": f"{base_url()}/sub/{path_key_of(lid, link)}",
             "connections": conn_count,
         })
 
@@ -1258,7 +1313,7 @@ async def public_sub_data(uuid_key: str, request: Request):
         "locked": False,
         "name": sub["name"],
         "desc": sub.get("desc", ""),
-        "sub_url": f"https://{host}/sub-group/{uuid_key}",
+        "sub_url": f"{base_url()}/sub-group/{uuid_key}",
         "active_connections": active_conns,
         "total_used_fmt": fmt_bytes(total_used),
         "links": links_out,
